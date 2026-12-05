@@ -1,0 +1,433 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SNSの数字台帳と「私の型」</title>
+<meta name="description" content="出したあとの数字をAIが台帳に書き、週1回、伸びた投稿の共通点を「型」としてまとめる。次の企画の前に、AIがその型を読む。">
+<link rel="icon" href="data:,">
+<style>
+:root {
+  --bg: #f7f1e6;      /* 生成り */
+  --paper: #fffcf6;
+  --ink: #3b2a20;     /* 濃い茶 */
+  --sub: #6f5c4d;
+  --line: #e2d6c3;
+  --key: #2d4f8b;     /* 差し色: 藍 */
+  --key-soft: #e9eef7;
+  --on-key: #ffffff;
+  --hyp: #8a5a12; --hyp-bg: #fbf3e4;   /* 仮説 */
+  --mid: #2d4f8b; --mid-bg: #e9eef7;   /* 確度中 */
+  --fix: #2f6b3a; --fix-bg: #eef6ee;   /* 確定 */
+  --gone: #8a7a6c; --gone-bg: #efe8dc; /* 崩れた */
+  --r: 16px;
+  --gutter: 16px;
+  --head: "Hiragino Maru Gothic ProN", "BIZ UDPGothic", "Hiragino Sans", "Yu Gothic UI", "Yu Gothic", "Meiryo", sans-serif;
+  --body: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Yu Gothic", "Meiryo", "Noto Sans JP", sans-serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #1d1814; --paper: #28211b; --ink: #f1e8dc; --sub: #c3b3a3; --line: #43382e;
+    --key: #93b2e6; --key-soft: #27324a; --on-key: #14161c;
+    --hyp: #e8bd73; --hyp-bg: #3a2d18;
+    --mid: #93b2e6; --mid-bg: #27324a;
+    --fix: #8fcf99; --fix-bg: #1f3424;
+    --gone: #a99a8b; --gone-bg: #312a23;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #1d1814; --paper: #28211b; --ink: #f1e8dc; --sub: #c3b3a3; --line: #43382e;
+  --key: #93b2e6; --key-soft: #27324a; --on-key: #14161c;
+  --hyp: #e8bd73; --hyp-bg: #3a2d18;
+  --mid: #93b2e6; --mid-bg: #27324a;
+  --fix: #8fcf99; --fix-bg: #1f3424;
+  --gone: #a99a8b; --gone-bg: #312a23;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
+body {
+  margin: 0; background: var(--bg); color: var(--ink);
+  font-family: var(--body); font-size: 16px; line-height: 1.8;
+  overflow-x: hidden; word-break: auto-phrase; text-wrap: pretty;
+}
+svg { display: block; max-width: 100%; }
+h1, h2, h3 { font-family: var(--head); font-weight: 700; line-height: 1.4; margin: 0; letter-spacing: .02em; }
+h1, h2 { text-wrap: balance; }
+p { margin: 0; }
+a { color: var(--key); }
+code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: .92em; background: var(--key-soft); border-radius: 6px; padding: 1px 6px; }
+.wrap { width: 100%; max-width: 1040px; margin: 0 auto; padding: 0 var(--gutter); }
+.skip { position: absolute; left: -999px; top: 8px; background: var(--paper); padding: 8px 12px; border-radius: 8px; }
+.skip:focus { left: 8px; z-index: 10; }
+:focus-visible { outline: 3px solid var(--key); outline-offset: 3px; border-radius: 6px; }
+.ph { display: inline-block; }
+.small { font-size: 13px; color: var(--sub); margin-top: 12px; }
+.section-lead { margin-top: 10px; color: var(--sub); }
+main > section.wrap { padding-top: 72px; }
+h2 { font-size: 24px; }
+
+/* ---------- 見出し ---------- */
+.hero { padding-top: 36px; }
+.kicker { font-size: 13px; color: var(--sub); letter-spacing: .06em; margin-bottom: 10px; }
+h1 { font-size: clamp(30px, 8.4vw, 54px); line-height: 1.3; letter-spacing: .01em; }
+.lead { margin-top: 16px; font-size: 16px; color: var(--sub); max-width: 40em; }
+
+/* ---------- 大きい数字 ---------- */
+.stats { margin: 28px 0 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.stat { background: var(--paper); border: 1px solid var(--line); border-radius: 14px; padding: 14px 14px 12px; min-width: 0; display: flex; flex-direction: column; }
+.stat dt { order: 2; font-size: 13px; color: var(--sub); line-height: 1.6; margin-top: 4px; }
+.stat dd { order: 1; margin: 0; font: 700 34px/1.15 var(--head); color: var(--ink); }
+.stat dd small { font-size: 16px; margin-left: 2px; }
+.stat .split { order: 3; font-size: 12px; color: var(--sub); margin-top: 6px; display: flex; gap: 6px; flex-wrap: wrap; }
+.stats-note { font-size: 12px; color: var(--sub); margin-top: 8px; }
+
+/* ---------- 流れの図 ---------- */
+.flow { margin-top: 24px; background: var(--paper); border: 1px solid var(--line); border-radius: 20px; padding: 20px 16px; }
+.flow-row { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; justify-items: stretch; }
+.node { position: relative; border: 1.5px solid var(--line); border-radius: 14px; padding: 12px 14px; background: var(--bg); min-width: 0; }
+.node h3 { font-size: 16px; }
+.node p { font-size: 13px; color: var(--sub); margin-top: 4px; line-height: 1.6; }
+.node .when { display: inline-block; font-size: 12px; font-weight: 700; color: var(--key); background: var(--key-soft); border-radius: 999px; padding: 1px 10px; margin-top: 8px; }
+.node.start { border-style: dashed; text-align: center; }
+.node.table { border-color: var(--key); }
+.join { display: grid; place-items: center; height: 30px; color: var(--key); }
+.join svg { width: 18px; height: 26px; transform: rotate(90deg); }
+.join svg path { fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.loop { margin-top: 12px; display: flex; align-items: center; gap: 10px; color: var(--key); font: 700 14px/1.4 var(--head); }
+.loop svg { width: 40px; height: 28px; flex: none; }
+.loop svg path { fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+@media (min-width: 900px) {
+  .flow { padding: 28px 24px 22px; }
+  .flow-row { grid-template-columns: minmax(0, .7fr) 28px repeat(3, minmax(0, 1fr) 28px) minmax(0, 1fr); align-items: stretch; }
+  .join { height: auto; }
+  .join svg { transform: none; }
+  .node.start { display: grid; place-items: center; }
+  .loop { justify-content: center; margin-top: 0; padding-top: 14px; }
+  .loop-line { display: block; height: 22px; margin: 0 12% 0 6%; border: 2px solid var(--key); border-top: 0; border-radius: 0 0 14px 14px; opacity: .55; }
+}
+.loop-line { display: none; }
+
+/* ---------- 型の一覧 ---------- */
+.legend { margin-top: 18px; display: grid; gap: 8px; }
+.legend li { list-style: none; display: flex; align-items: baseline; gap: 10px; font-size: 14px; flex-wrap: wrap; }
+.legend ul { margin: 0; padding: 0; display: grid; gap: 6px; }
+.chip { display: inline-flex; align-items: center; font: 700 13px/1.3 var(--head); border-radius: 999px; padding: 3px 12px; border: 1.5px solid currentColor; white-space: nowrap; }
+.c-hyp { color: var(--hyp); background: var(--hyp-bg); }
+.c-mid { color: var(--mid); background: var(--mid-bg); }
+.c-fix { color: var(--fix); background: var(--fix-bg); }
+.c-gone { color: var(--gone); background: var(--gone-bg); border-style: dashed; }
+.zero { margin-top: 14px; background: var(--paper); border: 1px solid var(--line); border-left: 4px solid var(--fix); border-radius: 12px; padding: 10px 14px; font-size: 14px; }
+.filters { margin-top: 22px; display: flex; gap: 8px; flex-wrap: wrap; }
+.filter {
+  flex: none; min-height: 44px; padding: 8px 16px; border-radius: 999px; border: 1.5px solid var(--line);
+  background: var(--paper); color: var(--ink); font: 700 15px/1.2 var(--head);
+  display: inline-flex; align-items: center; gap: 8px; cursor: pointer; white-space: nowrap;
+}
+.filter:hover { border-color: var(--key); }
+.filter[aria-pressed="true"] { background: var(--key); border-color: var(--key); color: var(--on-key); }
+.filter-n { font: 600 12px/1 var(--body); opacity: .8; }
+.count { font-size: 13px; color: var(--sub); margin-top: 8px; min-height: 1.5em; }
+.pats { list-style: none; margin: 10px 0 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.pat { background: var(--paper); border: 1px solid var(--line); border-radius: 16px; padding: 14px 14px 14px; display: grid; grid-template-columns: 38px minmax(0, 1fr); gap: 4px 12px; min-width: 0; }
+.pat[hidden] { display: none; }
+.pat .no { grid-row: 1 / span 3; width: 38px; height: 38px; border-radius: 50%; border: 1.5px solid var(--key); color: var(--key); display: grid; place-items: center; font: 700 16px/1 var(--head); }
+.pat .txt { font: 700 16px/1.6 var(--head); }
+.pat .row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-top: 4px; }
+.pat .n { font-size: 13px; color: var(--sub); }
+.pat .n strong { font: 700 18px/1 var(--head); color: var(--ink); margin-right: 2px; }
+.pat .why { font-size: 13px; color: var(--sub); line-height: 1.6; }
+.pat.gone { background: transparent; border-style: dashed; }
+.pat.gone .no { border-color: var(--gone); color: var(--gone); }
+.pat.gone .txt { text-decoration: line-through; text-decoration-thickness: 1.5px; color: var(--sub); font-weight: 600; }
+.broke { font-size: 13px; line-height: 1.6; background: var(--gone-bg); border-radius: 10px; padding: 6px 10px; margin-top: 6px; }
+.broke b { color: var(--ink); }
+.was { font-size: 12px; color: var(--sub); }
+@media (min-width: 720px) { .pats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* ---------- 台帳の見本 ---------- */
+.table-box { margin-top: 20px; background: var(--paper); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; }
+table.ledger { width: 100%; border-collapse: collapse; font-size: 14px; }
+.ledger th, .ledger td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.ledger thead th { font: 700 13px/1.4 var(--head); color: var(--sub); background: var(--bg); }
+.ledger tbody tr:last-child td { border-bottom: 0; }
+.ledger .num { font: 700 16px/1.4 var(--head); white-space: nowrap; }
+.ledger .src { background: var(--key-soft); }
+.ledger thead .src { color: var(--key); }
+.src-tag { display: inline-block; font: 700 13px/1.3 var(--head); color: var(--key); border: 1.5px solid var(--key); border-radius: 999px; padding: 2px 10px; white-space: nowrap; background: var(--paper); }
+.callout { margin-top: 14px; border: 1px dashed var(--key); border-radius: 12px; padding: 12px 14px; background: var(--key-soft); font-size: 15px; }
+@media (max-width: 639px) {
+  table.ledger, .ledger tbody, .ledger tr, .ledger td { display: block; width: 100%; }
+  .ledger thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .ledger tr { border-bottom: 1px solid var(--line); padding: 10px 14px 12px; display: grid; grid-template-columns: 6.2em minmax(0, 1fr); gap: 2px 10px; }
+  .ledger tbody tr:last-child { border-bottom: 0; }
+  .ledger td { border: 0; padding: 2px 0; display: contents; }
+  .ledger td::before { content: attr(data-k); font-size: 12px; color: var(--sub); padding-top: 3px; }
+  .ledger td > span { padding: 2px 0; min-width: 0; }
+  .ledger .src { background: none; }
+}
+
+/* ---------- 始め方・やらないこと ---------- */
+.steps { list-style: none; margin: 22px 0 0; padding: 0; display: grid; gap: 12px; }
+.step { display: grid; grid-template-columns: 40px 1fr; gap: 14px; align-items: center; background: var(--paper); border: 1px solid var(--line); border-radius: 18px; padding: 16px 18px; }
+.step .no { width: 40px; height: 40px; border-radius: 50%; border: 1.5px solid var(--key); color: var(--key); display: grid; place-items: center; font: 700 18px/1 var(--head); }
+.step h3 { font-size: 17px; }
+.panel { background: var(--paper); border: 1px solid var(--line); border-radius: 20px; padding: 24px 20px; }
+.nots { list-style: none; margin: 16px 0 0; padding: 0; display: grid; gap: 10px; }
+.nots li { position: relative; padding-left: 30px; }
+.nots li::before, .nots li::after { content: ""; position: absolute; left: 3px; top: .85em; width: 16px; height: 2.5px; background: var(--key); transform: rotate(45deg); }
+.nots li::after { transform: rotate(-45deg); }
+.take { margin-top: 18px; display: grid; gap: 10px; }
+.take a { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 56px; padding: 12px 18px; border: 1.5px solid var(--key); border-radius: 14px; background: var(--paper); text-decoration: none; color: var(--ink); }
+.take a:hover { background: var(--key-soft); }
+.take a b { font: 700 16px/1.4 var(--head); color: var(--key); }
+.take a span { font-size: 13px; color: var(--sub); }
+.files { margin-top: 8px; font-size: 13px; color: var(--sub); }
+.files a { display: inline-flex; align-items: center; min-height: 32px; margin-right: 10px; }
+.todo { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 6px; font-size: 14px; color: var(--sub); }
+.todo li { position: relative; padding-left: 22px; }
+.todo li::before { content: ""; position: absolute; left: 2px; top: .55em; width: 11px; height: 11px; border: 1.5px solid var(--sub); border-radius: 3px; }
+.foot { margin-top: 72px; padding-top: 22px; padding-bottom: 40px; border-top: 1px solid var(--line); font-size: 13px; color: var(--sub); }
+
+@media (min-width: 900px) {
+  :root { --gutter: 32px; }
+  .hero { padding-top: 64px; }
+  h2 { font-size: 30px; }
+  .stats { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+  .stat { padding: 18px 18px 14px; }
+  .stat dd { font-size: 42px; }
+  .steps { grid-template-columns: repeat(3, 1fr); }
+  .panel { padding: 32px 40px; }
+  .take { grid-template-columns: 1fr 1fr; }
+}
+/* ---------- 組み替え後の追加 ---------- */
+.start-steps .step { align-items: start; }
+.start-steps .step p { margin-top: 4px; font-size: 14px; color: var(--sub); line-height: 1.7; }
+.start-steps .step h3 { margin-top: 6px; }
+.take a { flex-wrap: wrap; row-gap: 2px; }
+.take a span { white-space: nowrap; }
+.take a.primary { background: var(--key); }
+.take a.primary b, .take a.primary span { color: var(--on-key); }
+.take a.primary:hover { background: var(--key); opacity: .92; }
+.example { margin-top: 0; }
+.example-box { margin-top: 20px; border-top: 2px solid var(--line); padding-top: 4px; }
+.sub-h { font-size: 21px; margin-top: 52px; }
+.biz { list-style: none; margin: 20px 0 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.biz-card { background: var(--paper); border: 1px solid var(--line); border-radius: 16px; padding: 16px 16px 18px; min-width: 0; }
+.biz-card h3 { font-size: 17px; }
+.biz-l { font-size: 12px; font-weight: 700; color: var(--sub); margin-top: 12px; letter-spacing: .04em; }
+.tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.tags span { font-size: 13px; line-height: 1.4; color: var(--key); background: var(--key-soft); border-radius: 999px; padding: 4px 10px; }
+.tpl { margin-top: 6px; font: 700 15px/2.1 var(--head); }
+.blank { display: inline-block; vertical-align: middle; width: 3.6em; height: 1.6em; margin: 0 3px; border: 1.5px dashed var(--sub); border-radius: 6px; background: var(--bg); }
+.biz-foot { margin-top: 14px; font-size: 14px; color: var(--sub); border-left: 3px solid var(--line); padding-left: 12px; }
+@media (min-width: 640px) { .biz { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1000px) { .biz { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.case { margin: 20px 0 28px; background: var(--paper); border: 1px solid var(--line); border-radius: 18px; padding: 20px 18px; }
+.case-h { font-size: 18px; }
+.tl { list-style: none; margin: 16px 0 0; padding: 0; display: grid; gap: 0; }
+.tl li { position: relative; padding: 0 0 18px 24px; min-width: 0; }
+.tl li::before { content: ""; position: absolute; left: 4px; top: .55em; width: 11px; height: 11px; border-radius: 50%; background: var(--key); }
+.tl li::after { content: ""; position: absolute; left: 9px; top: 1.4em; bottom: 0; width: 1.5px; background: var(--line); }
+.tl li:last-child::after { display: none; }
+.tl li.tl-note::before { background: var(--paper); border: 2px solid var(--key); width: 9px; height: 9px; }
+.tl-note { }
+.tl-note .tl-t, .tl-note .tl-d { color: var(--key); }
+.tl-d { display: block; font: 700 14px/1.5 var(--head); }
+.tl-t { font-size: 14px; line-height: 1.6; margin-top: 2px; }
+.tl-v { font: 700 16px/1.5 var(--head); margin-top: 4px; }
+.tl-v + .tl-v { margin-top: 0; }
+.tl-s { font-size: 12px; color: var(--sub); margin-top: 2px; }
+.case-foot { margin-top: 4px; font-size: 14px; color: var(--sub); border-top: 1px solid var(--line); padding-top: 12px; }
+@media (min-width: 900px) {
+  .case { padding: 24px 28px; }
+  .tl { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0 14px; }
+  .tl li { padding: 22px 0 18px 0; }
+  .tl li::before { left: 0; top: 0; }
+  .tl li::after { left: 16px; right: -14px; top: 5px; bottom: auto; width: auto; height: 1.5px; }
+  .tl li.tl-note { background: var(--key-soft); border-radius: 12px; padding: 22px 10px 12px; }
+  .tl li.tl-note::before { left: 10px; }
+}
+@media (min-width: 900px) { .sub-h { font-size: 24px; } }
+</style>
+</head>
+<body>
+<a class="skip" href="#start-h">始め方へ進む</a>
+
+<header class="hero wrap">
+  <p class="kicker">SNSの数字を、次の企画に使う手順書</p>
+  <h1>SNSの数字台帳と<br>「私の型」</h1>
+  <p class="lead"><span class="ph">投稿したあとの数字を、</span><span class="ph">AIに台帳へ書いてもらう。</span><br><span class="ph">週に1回、伸びた投稿の共通点を</span><span class="ph">「型」にしてもらう。</span><br><span class="ph">あなたのSNSで、</span><span class="ph">今日から始められるやり方です。</span></p>
+</header>
+
+<main>
+  <section class="wrap" aria-labelledby="start-h" style="padding-top:40px">
+    <h2 id="start-h">始め方は、3つだけ</h2>
+    <ol class="steps start-steps">
+      <li class="step"><span class="no" aria-hidden="true">1</span><div><h3>手順書をAIエージェントに読ませる</h3><p>手順書は <code>LEDGER.md</code> の1ファイル。ファイルか表を読み書きできるAIエージェントに渡します。</p></div></li>
+      <li class="step"><span class="no" aria-hidden="true">2</span><div><h3>表を1つ作る</h3><p>ひな形つき。スプレッドシートでも Notion でも CSV でもかまいません。</p></div></li>
+      <li class="step"><span class="no" aria-hidden="true">3</span><div><h3>週に1回、数字を見てAIに伝える</h3><p>言う・貼る・画面の写真を渡す、のどれでもかまいません。</p></div></li>
+    </ol>
+    <div class="take">
+      <a class="primary" href="LEDGER.md"><b>手順書（LEDGER.md）</b><span>AIに読ませる</span></a>
+      <a href="templates/"><b>表のひな形（templates/）</b><span>見出しをそのまま使う</span></a>
+    </div>
+    <p class="files">ひな形の中身：<a href="templates/post_master.csv">post_master.csv</a><a href="templates/daily_ledger.csv">daily_ledger.csv</a><a href="templates/my_patterns.md">my_patterns.md</a></p>
+  </section>
+
+  <section class="wrap" aria-labelledby="flow-h">
+    <h2 id="flow-h">数字が、型になるまで</h2>
+    <p class="section-lead">AIの役は3つ。1つのAIが日によって兼ねてもかまいません。</p>
+    <div class="flow">
+      <ol class="flow-row">
+        <li class="node start"><h3>あなたが投稿する</h3></li>
+        <li class="join" aria-hidden="true"><svg viewBox="0 0 18 26"><path d="M2 13h13M9 6l7 7-7 7"/></svg></li>
+        <li class="node"><h3>数字を書く役</h3><p>あなたが伝えた数字を、AIが台帳に書く。どこで見た数字か（出どころ）も必ず書く。</p><span class="when">毎日か週1</span></li>
+        <li class="join" aria-hidden="true"><svg viewBox="0 0 18 26"><path d="M2 13h13M9 6l7 7-7 7"/></svg></li>
+        <li class="node table"><h3>1投稿1行の表</h3><p>24時間・72時間・7日の数字を並べる。一度入れた値は上書きしない。</p><span class="when">24h／72h／7d</span></li>
+        <li class="join" aria-hidden="true"><svg viewBox="0 0 18 26"><path d="M2 13h13M9 6l7 7-7 7"/></svg></li>
+        <li class="node"><h3>型をまとめる役</h3><p>あなたの表を読み、伸びた投稿の共通点を、AIが「型」として1行ずつ書き足す。表は書き換えない。</p><span class="when">週1</span></li>
+        <li class="join" aria-hidden="true"><svg viewBox="0 0 18 26"><path d="M2 13h13M9 6l7 7-7 7"/></svg></li>
+        <li class="node"><h3>企画の前に型を引く役</h3><p>あなたが題材を決める前に、AIが型を読み、どの型を見たかを添えて案を出す。題材を決めるのはあなた。</p><span class="when">企画のとき</span></li>
+      </ol>
+      <span class="loop-line" aria-hidden="true"></span>
+      <p class="loop"><svg viewBox="0 0 40 28" aria-hidden="true"><path d="M34 4v8a8 8 0 0 1-8 8H8M14 14l-6 6 6 6"/></svg>また、あなたが投稿する</p>
+    </div>
+  </section>
+
+  <section class="wrap" aria-labelledby="biz-h">
+    <h2 id="biz-h">あなたの業種なら、たとえばこう比べます</h2>
+    <p class="section-lead">AIは、見出しの言葉・尺・曜日や時間帯から投稿を比べて、型にします。下は、業種ごとの比べどころの例です。</p>
+    <ul class="biz">
+      <li class="biz-card"><h3>パン屋・ケーキ屋</h3><p class="biz-l">比べる3つ</p><p class="tags"><span>焼き上がりの動画</span><span>商品の写真</span><span>予約・売り切れのお知らせ</span></p><p class="biz-l">型の書き方の例</p><p class="tpl">「<b class="blank" aria-label="空欄"></b>の投稿は、<b class="blank" aria-label="空欄"></b>より保存が多い」</p></li>
+      <li class="biz-card"><h3>ラーメン・飲食店</h3><p class="biz-l">比べる3つ</p><p class="tags"><span>湯気の寄りの動画</span><span>メニューの写真</span><span>店主の一言</span></p><p class="biz-l">型の書き方の例</p><p class="tpl">「<b class="blank" aria-label="空欄"></b>の投稿は、<b class="blank" aria-label="空欄"></b>曜日に出すと再生が大きい」</p></li>
+      <li class="biz-card"><h3>美容室・ネイル</h3><p class="biz-l">比べる3つ</p><p class="tags"><span>仕上がりの写真</span><span>手元の作業の動画</span><span>スタッフの紹介</span></p><p class="biz-l">型の書き方の例</p><p class="tpl">「<b class="blank" aria-label="空欄"></b>の投稿は、<b class="blank" aria-label="空欄"></b>よりプロフィールを見られる」</p></li>
+      <li class="biz-card"><h3>教室・学習塾</h3><p class="biz-l">比べる3つ</p><p class="tags"><span>授業の様子</span><span>先生の豆知識</span><span>お知らせ・募集</span></p><p class="biz-l">型の書き方の例</p><p class="tpl">「<b class="blank" aria-label="空欄"></b>秒より短い投稿は、<b class="blank" aria-label="空欄"></b>」</p></li>
+      <li class="biz-card"><h3>工務店</h3><p class="biz-l">比べる3つ</p><p class="tags"><span>完成の写真</span><span>工事の途中</span><span>暮らしの豆知識</span></p><p class="biz-l">型の書き方の例</p><p class="tpl">「<b class="blank" aria-label="空欄"></b>の投稿は、<b class="blank" aria-label="空欄"></b>時台に出すと<b class="blank" aria-label="空欄"></b>」</p></li>
+      <li class="biz-card"><h3>花屋・うつわの店</h3><p class="biz-l">比べる3つ</p><p class="tags"><span>新入荷の紹介</span><span>飾り方・使い方</span><span>作り手の話</span></p><p class="biz-l">型の書き方の例</p><p class="tpl">「<b class="blank" aria-label="空欄"></b>の投稿は、<b class="blank" aria-label="空欄"></b>より24時間の再生が大きい」</p></li>
+    </ul>
+    <p class="biz-foot">ここに数字や結果は書いていません。業種ごとの結果は、まだ誰も確かめていないからです。空欄は、あなたの数字で埋まります。</p>
+  </section>
+
+  <section class="wrap" aria-labelledby="not-h">
+    <div class="panel">
+      <h2 id="not-h">やらないこと</h2>
+      <ul class="nots">
+        <li>数字を推測で埋めない</li>
+        <li>「再生が伸びる」と約束しない</li>
+        <li>規約に反する取り方をしない</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="wrap example" aria-labelledby="ex-h">
+    <h2 id="ex-h">作った本人が4週間回してみた実例</h2>
+    <p class="section-lead">作った本人が、自分のSNSでこの手順を回した記録です。</p>
+    <div class="example-box">
+    <div class="case">
+      <h3 class="case-h">私の場合は、こうでした（参考例）</h3>
+      <ol class="tl">
+        <li class="tl-pt"><span class="tl-d">11月10日</span><p class="tl-t">1999年ごろの地元の駅前を、AIで描いた回</p><p class="tl-v">24時間で約3.2万回</p><p class="tl-s">それまでの投稿は、ほとんどが数百回</p></li>
+        <li class="tl-pt"><span class="tl-d">11月13日</span><p class="tl-t">別の駅前の回</p><p class="tl-v">24時間で約2.9万回</p></li>
+        <li class="tl-note"><span class="tl-d">ここで型に書いた</span><p class="tl-t">「AIで地元の駅前を描く投稿は、24時間で他の投稿より大きく出る」</p><p class="tl-s"><span class="chip c-mid">確度中</span> 3本</p></li>
+        <li class="tl-pt"><span class="tl-d">11月28日</span><p class="tl-t">昔の遊園地へ電車で行く回</p><p class="tl-v"><span class="ph">最初の記帳では</span><span class="ph">約4千回</span></p><p class="tl-v"><span class="ph">2日で</span><span class="ph">約5.1万回</span></p></li>
+        <li class="tl-pt"><span class="tl-d">11月29日</span><p class="tl-t">2001年の大きな駅を描いた回</p><p class="tl-v"><span class="ph">翌朝の記帳で</span><span class="ph">約9.7万回</span></p><p class="tl-v"><span class="ph">約21時間で</span><span class="ph">約13.9万回</span></p></li>
+      </ol>
+      <p class="case-foot">同じ「地元の昔」でも、数百回で止まった回もあります。型は当たりを約束する物ではなく、次に何を試すかを決める前に見る物です。あなたの型は、あなたの数字から出てきます。</p>
+    </div>
+    <dl class="stats">
+      <div class="stat"><dt>投稿を1行ずつ記録</dt><dd>約330</dd></div>
+      <div class="stat"><dt>28日間、記帳の欠け</dt><dd>0<small>日</small></dd></div>
+      <div class="stat"><dt>週のまとめ</dt><dd>4<small>回</small></dd></div>
+      <div class="stat"><dt>型</dt><dd>18<small>本</small></dd><p class="split"><span>生きている11</span><span>崩れた7</span></p></div>
+    </dl>
+    <p class="stats-note">作った本人の実測を丸めた値（2026-11-30時点）</p>
+
+    <h3 class="sub-h" id="pats-h">回すと、こういう一覧がたまっていきます</h3>
+    <p class="section-lead">実例では、4週間で18本の型がたまりました。型は消さずに残し、崩れた型は取り消し線を引いて、いつ・何で崩れたかを書き添えます。</p>
+
+    <div class="legend">
+      <ul>
+        <li><span class="chip c-hyp">仮説</span>根拠が3本未満</li>
+        <li><span class="chip c-mid">確度中</span>3〜5本、または6本以上でも例外あり</li>
+        <li><span class="chip c-fix">確定</span>6本以上で例外なし</li>
+      </ul>
+    </div>
+    <p class="zero">確定は今0本。一度確定まで上がった2本も、あとの週に崩れたか下がった。</p>
+
+    <div class="filters" id="filters" role="group" aria-label="型をしぼりこむ">
+      <button class="filter" type="button" data-f="all" aria-pressed="true">すべて<span class="filter-n">18</span></button>
+      <button class="filter" type="button" data-f="live" aria-pressed="false">生きている<span class="filter-n">11</span></button>
+      <button class="filter" type="button" data-f="gone" aria-pressed="false">崩れた<span class="filter-n">7</span></button>
+    </div>
+    <p class="count" id="count" aria-live="polite">18本表示しています</p>
+
+    <ol class="pats" id="pats">
+      <li class="pat live"><span class="no">3</span><p class="txt">Xのドラマ連載は、Xの中央値を下回る</p><div class="row"><span class="chip c-mid">確度中</span><span class="n"><strong>7</strong>本</span></div><p class="why">確定から下がった：例外が1本出た</p></li>
+      <li class="pat live"><span class="no">5</span><p class="txt">Xは昼（11〜15時）の投稿が、朝・夕より7日後の再生が大きい</p><div class="row"><span class="chip c-mid">確度中</span><span class="n"><strong>33</strong>本</span></div><p class="why">例外あり・題材と時間帯が重なっている可能性</p></li>
+      <li class="pat live"><span class="no">8</span><p class="txt">Xは60秒未満の投稿が、60秒以上より7日後の再生が小さい</p><div class="row"><span class="chip c-mid">確度中</span><span class="n"><strong>21</strong>本</span></div><p class="why">例外8本</p></li>
+      <li class="pat live"><span class="no">10</span><p class="txt">Xの新しいツールの投稿は、出始めは伸び、その後は伸びない</p><div class="row"><span class="chip c-mid">確度中</span><span class="n"><strong>14</strong>本</span></div></li>
+      <li class="pat live"><span class="no">11</span><p class="txt">Instagramで「AIで地元の駅前を描く」投稿は、24時間で他の投稿より大きく出る</p><div class="row"><span class="chip c-mid">確度中</span><span class="n"><strong>3</strong>本</span></div></li>
+      <li class="pat live"><span class="no">13</span><p class="txt">Xで同じモデルの作例を続けて出すと、Xの中央値を下回る</p><div class="row"><span class="chip c-mid">確度中</span><span class="n"><strong>9</strong>本</span></div><p class="why">例外1本</p></li>
+      <li class="pat live"><span class="no">14</span><p class="txt">YouTubeでお絵描きキャラが主役の回は、7日後の再生が2桁に止まる</p><div class="row"><span class="chip c-mid">確度中</span><span class="n"><strong>3</strong>本</span></div></li>
+      <li class="pat live"><span class="no">15</span><p class="txt">地元の「1990年代、2人で〜」の物語は、InstagramよりThreadsの方が24時間が大きい</p><div class="row"><span class="chip c-mid">確度中</span><span class="n"><strong>4</strong>本</span></div></li>
+      <li class="pat live"><span class="no">16</span><p class="txt">YouTubeの「もしも」シリーズで桁違いに伸びたのは2本だけ。以後20本の中央値は約1,100</p><div class="row"><span class="chip c-mid">確度中</span><span class="n"><strong>22</strong>本</span></div></li>
+      <li class="pat live"><span class="no">17</span><p class="txt">Xで新しいツール名を見出しに入れた投稿は、出始めの数本だけ中央値を上回る</p><div class="row"><span class="chip c-hyp">仮説</span><span class="n"><strong>22</strong>本</span></div><p class="why">例がツール2つだけ</p></li>
+      <li class="pat live"><span class="no">18</span><p class="txt">同じ物語の舞台を隣の街に移すと、逆にInstagramの方が大きい</p><div class="row"><span class="chip c-hyp">仮説</span><span class="n"><strong>2</strong>本</span></div><p class="why">例外1本</p></li>
+
+      <li class="pat gone"><span class="no">1</span><p class="txt">YouTubeの「もしも」は、他のショートより7日後の再生が大きい</p><div class="row"><span class="chip c-gone">崩れた</span></div><p class="broke"><b>11/16崩れ</b>：本数が増えたら中央値が逆になった</p></li>
+      <li class="pat gone"><span class="no">2</span><p class="txt">Xで見出しに新しいツール名が入る投稿は、Xの中央値を上回る</p><div class="row"><span class="chip c-gone">崩れた</span><span class="was">確定だった</span></div><p class="broke"><b>11/16崩れ</b>：その後の3本がすべて下回った</p></li>
+      <li class="pat gone"><span class="no">4</span><p class="txt">Xで「比較・検証」の投稿は、作例より少し上に出る</p><div class="row"><span class="chip c-gone">崩れた</span></div><p class="broke"><b>11/16崩れ</b>：作例の方が中央値で上になった（分類の付け方も途中で変えた）</p></li>
+      <li class="pat gone"><span class="no">6</span><p class="txt">Xは水曜の投稿が一番小さい</p><div class="row"><span class="chip c-gone">崩れた</span></div><p class="broke"><b>11/30崩れ</b>：集計の8週を1週ずらすと木曜が一番下になった</p></li>
+      <li class="pat gone"><span class="no">7</span><p class="txt">Xは60秒未満の方が、60秒以上より大きい</p><div class="row"><span class="chip c-gone">崩れた</span></div><p class="broke"><b>11/16崩れ</b>：尺の入った行が増えて逆になった（→8）</p></li>
+      <li class="pat gone"><span class="no">9</span><p class="txt">「もしも」で桁違いの2本のあとは、一定の幅に収まる</p><div class="row"><span class="chip c-gone">崩れた</span></div><p class="broke"><b>11/30崩れ</b>：上にも下にも幅が広がった（→16）</p></li>
+      <li class="pat gone"><span class="no">12</span><p class="txt">Xで見出しに別の新しいツール名が入る投稿は、中央値を上回る</p><div class="row"><span class="chip c-gone">崩れた</span></div><p class="broke"><b>11/30崩れ</b>：その後の3本がすべて下回った（→17）</p></li>
+    </ol>
+
+    <h3 class="sub-h" id="ledger-h">台帳は、こう書いていきます</h3>
+    <p class="section-lead">数字には必ず「どこで見たか」を付けます。</p>
+    <div class="table-box">
+      <table class="ledger">
+        <thead><tr><th scope="col">SNS</th><th scope="col">投稿</th><th scope="col">いつの数字</th><th scope="col">再生</th><th scope="col" class="src">出どころ</th></tr></thead>
+        <tbody>
+          <tr><td data-k="SNS"><span>Instagram</span></td><td data-k="投稿"><span>2001年の大きな駅を描いた回</span></td><td data-k="いつの数字"><span>翌朝（1回目の記帳）</span></td><td data-k="再生" class="num"><span>約9.7万</span></td><td data-k="出どころ" class="src"><span><span class="src-tag">インサイト</span></span></td></tr>
+          <tr><td data-k="SNS"><span>Instagram</span></td><td data-k="投稿"><span>同じ回</span></td><td data-k="いつの数字"><span>約21時間後</span></td><td data-k="再生" class="num"><span>約13.9万</span></td><td data-k="出どころ" class="src"><span><span class="src-tag">本人入力</span></span></td></tr>
+          <tr><td data-k="SNS"><span>Instagram</span></td><td data-k="投稿"><span>連続ドラマ 扇風機の回</span></td><td data-k="いつの数字"><span>最新</span></td><td data-k="再生" class="num"><span>約20.2万</span></td><td data-k="出どころ" class="src"><span><span class="src-tag">本人入力</span></span></td></tr>
+          <tr><td data-k="SNS"><span>Instagram</span></td><td data-k="投稿"><span>連続ドラマ 自転車の回</span></td><td data-k="いつの数字"><span>最新</span></td><td data-k="再生" class="num"><span>約19.2万</span></td><td data-k="出どころ" class="src"><span><span class="src-tag">本人入力</span></span></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="callout">昔の遊園地の回は、最初の記帳では約4千回、2日で約5.1万回でした。24時間のあとに大きく伸びる投稿があるので、7日後も入れます。</p>
+
+    </div>
+  </section>
+</main>
+
+<footer class="foot wrap">
+  <p>実例の数字は、作った本人の実測を丸めた値です（2026-11-30時点）。</p>
+</footer>
+
+<script>
+(function () {
+  var btns = document.querySelectorAll('#filters .filter');
+  var cards = document.querySelectorAll('#pats .pat');
+  var count = document.getElementById('count');
+  var label = { all: '', live: '生きている型', gone: '崩れた型' };
+  function apply(f) {
+    var n = 0;
+    for (var i = 0; i < cards.length; i++) {
+      var show = f === 'all' || cards[i].classList.contains(f);
+      cards[i].hidden = !show;
+      if (show) n++;
+    }
+    for (var j = 0; j < btns.length; j++) btns[j].setAttribute('aria-pressed', btns[j].dataset.f === f ? 'true' : 'false');
+    count.textContent = (label[f] ? label[f] + 'を' : '') + n + '本表示しています';
+  }
+  for (var k = 0; k < btns.length; k++) btns[k].addEventListener('click', function () { apply(this.dataset.f); });
+})();
+</script>
+</body>
+</html>

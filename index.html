@@ -252,30 +252,167 @@ table.ledger { width: 100%; border-collapse: collapse; font-size: 14px; }
   .tl li.tl-note::before { left: 10px; }
 }
 @media (min-width: 900px) { .sub-h { font-size: 24px; } }
+.copies { margin-top: 20px; display: grid; gap: 12px; }
+.copy-card { background: var(--paper); border: 1.5px solid var(--key); border-radius: 16px; padding: 16px 18px; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+.copy-h { font: 700 16px/1.4 var(--head); }
+.copy-d { font-size: 14px; color: var(--sub); line-height: 1.7; }
+.cols { display: flex; flex-wrap: wrap; gap: 0; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; font-size: 13px; }
+.cols span { padding: 6px 10px; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); background: var(--bg); white-space: nowrap; }
+.copy-btn { margin-top: auto; min-height: 48px; border: 0; border-radius: 12px; background: var(--key); color: var(--on-key); font: 700 16px/1.2 var(--head); cursor: pointer; padding: 10px 16px; }
+.copy-btn:hover { opacity: .92; }
+.copy-link { font-size: 13px; align-self: flex-start; min-height: 32px; display: inline-flex; align-items: center; }
+.copy-status { margin-top: 8px; min-height: 1.6em; font-size: 14px; color: var(--fix); font-weight: 700; }
+.agent-note { margin-top: 6px; font-size: 13px; color: var(--sub); border-left: 3px solid var(--line); padding-left: 12px; }
+@media (min-width: 900px) { .copies { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.eg { display: inline-block; margin: 4px 0; padding: 4px 10px; border-radius: 8px; background: var(--key-soft); color: var(--ink); font-size: 13px; }
+/* ---------- 作り直し: 会話の絵・絵の3枚・コピー1回 ---------- */
+.hero-grid { display: grid; gap: 28px; align-items: center; }
+.needs { margin-top: 16px; display: flex; flex-wrap: wrap; gap: 8px; }
+.needs span { font-size: 13px; font-weight: 700; color: var(--key); background: var(--key-soft); border-radius: 999px; padding: 4px 12px; }
+.cta { display: inline-flex; align-items: center; justify-content: center; margin-top: 20px; min-height: 52px; padding: 12px 28px; border-radius: 14px; background: var(--key); color: var(--on-key); font: 700 17px/1.2 var(--head); text-decoration: none; }
+.chat { margin: 0; background: var(--paper); border: 1px solid var(--line); border-radius: 24px; padding: 14px 14px 12px; box-shadow: 0 14px 36px rgba(59,42,32,.12); display: grid; gap: 10px; min-width: 0; }
+.chat-top { display: flex; align-items: center; gap: 8px; font: 700 13px/1 var(--head); color: var(--sub); padding: 2px 4px 8px; border-bottom: 1px solid var(--line); }
+.dot { width: 10px; height: 10px; border-radius: 50%; background: var(--fix); }
+.msg { border-radius: 18px; padding: 12px 14px; max-width: 92%; min-width: 0; }
+.msg.me { justify-self: end; background: var(--key); color: var(--on-key); border-bottom-right-radius: 6px; }
+.msg.ai { justify-self: start; background: var(--bg); border: 1px solid var(--line); border-bottom-left-radius: 6px; }
+.pasted { font-size: 12px; opacity: .85; border: 1px dashed currentColor; border-radius: 8px; padding: 3px 8px; margin-bottom: 8px; display: inline-block; }
+.memo-l { font-size: 14px; line-height: 1.7; }
+.ai-h { font: 700 13px/1.4 var(--head); color: var(--key); }
+.ai-pat { font: 700 16px/1.6 var(--head); margin-top: 4px; }
+.ai-meta { margin-top: 6px; display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--sub); }
+.ai-next { margin-top: 8px; font-size: 13px; color: var(--sub); }
+.chat figcaption { font-size: 12px; color: var(--sub); text-align: center; }
+.pics { list-style: none; margin: 22px 0 0; padding: 0; display: grid; grid-template-columns: minmax(0,1fr); gap: 12px; }
+.pic { position: relative; background: var(--paper); border: 1px solid var(--line); border-radius: 20px; padding: 18px 18px 18px 92px; min-height: 96px; display: flex; flex-direction: column; justify-content: center; }
+.pic-i { position: absolute; left: 16px; top: 50%; transform: translateY(-50%); width: 60px; height: 60px; border-radius: 16px; background: var(--key-soft); display: grid; place-items: center; }
+.pic-i svg { width: 40px; height: 40px; fill: none; stroke: var(--key); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.pic-n { position: absolute; left: 10px; top: 10px; width: 24px; height: 24px; border-radius: 50%; background: var(--key); color: var(--on-key); font: 700 13px/24px var(--head); text-align: center; }
+.pic h3 { font-size: 18px; }
+.pic p { font-size: 14px; color: var(--sub); margin-top: 2px; }
+.more { margin-top: 12px; font-size: 14px; }
+.more summary { cursor: pointer; color: var(--key); font-weight: 700; min-height: 40px; display: inline-flex; align-items: center; }
+.more p { margin-top: 8px; color: var(--sub); line-height: 1.8; }
+.go { margin-top: 24px; background: var(--paper); border: 2px solid var(--key); border-radius: 22px; padding: 22px 18px; }
+.go-title { font: 700 20px/1.4 var(--head); margin: 0 0 14px; }
+.go-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+.st { border: 2px solid var(--line, #ddd); border-radius: 16px; padding: 14px; display: grid; gap: 10px; transition: border-color .2s, background .2s; }
+.st.on { border-color: var(--key); }
+.st.done { border-color: var(--fix); }
+.st-h { display: flex; align-items: center; gap: 10px; font: 700 18px/1.4 var(--head); margin: 0; }
+.st-h b { flex: none; width: 32px; height: 32px; border-radius: 50%; background: var(--key); color: var(--on-key); display: grid; place-items: center; font-size: 15px; }
+.st.done .st-h b { background: var(--fix); }
+.st p { margin: 0; font-size: 15px; color: var(--sub); line-height: 1.7; }
+.go-btn { width: 100%; min-height: 60px; border: 0; border-radius: 14px; background: var(--key); color: var(--on-key); font: 700 19px/1.2 var(--head); cursor: pointer; padding: 12px 20px; }
+.go-btn:hover { opacity: .92; }
+.go-btn.ok { background: var(--fix); }
+.copy-status { font-size: 16px; color: var(--fix); font-weight: 700; margin: 0; }
+.copy-status:empty { display: none; }
+.copy-status.ng { color: var(--ink); }
+.fallback { display: none; width: 100%; height: 140px; font-size: 13px; border: 2px solid var(--key); border-radius: 10px; padding: 8px; }
+.fallback.show { display: block; }
+.apps { display: flex; flex-wrap: wrap; gap: 8px; }
+.apps a { min-height: 44px; display: inline-flex; align-items: center; padding: 0 16px; border-radius: 999px; border: 2px solid var(--key); color: var(--key); font-weight: 700; text-decoration: none; }
+.ask { background: var(--bg); border-radius: 10px; padding: 10px 12px; color: var(--ink) !important; }
+.small-more { margin-top: 14px; }
+@media (min-width: 900px) {
+  .hero-grid { grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); gap: 48px; }
+  .hero-grid h1 { font-size: 46px; }
+  .pics { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .pic { padding: 22px 20px 20px; padding-top: 96px; min-height: 0; justify-content: flex-start; }
+  .pic-i { top: 20px; transform: none; left: 20px; }
+  .pic-n { left: 64px; top: 16px; }
+  .go { padding: 26px 28px; }
+  .go-list { grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: stretch; }
+}
 </style>
 </head>
 <body>
 <a class="skip" href="#start-h">始め方へ進む</a>
 
 <header class="hero wrap">
-  <p class="kicker">SNSの数字を、次の企画に使う手順書</p>
-  <h1>投稿の数字を、次のネタに。<br>AIと育てる「私の型」</h1>
-  <p class="lead"><span class="ph">週に1回、</span><span class="ph">数字をAIに伝えるだけ。</span><br><span class="ph">伸びた投稿の共通点が、</span><span class="ph">あなたの型としてたまっていきます。</span><br><span class="ph">あなたのSNSで、</span><span class="ph">今日から始められるやり方です。</span></p>
+  <div class="hero-grid">
+    <div class="hero-text">
+      <p class="kicker">SNSの数字を、次の投稿に生かすやり方</p>
+      <h1>投稿の数字を、<br>次のネタに。<br>AIと育てる「私の型」</h1>
+      <p class="lead">週に1回、数字をAIに伝えるだけ。伸びた投稿の共通点が、あなたの型としてたまっていきます。</p>
+      <p class="needs"><span>スマホのメモ帳</span><span>ふだんのチャットのAI（無料でOK）</span></p>
+      <a class="cta" href="#start-h">始め方を見る</a>
+    </div>
+    <figure class="chat" aria-label="チャットの画面のイメージ">
+      <div class="chat-top"><span class="dot"></span>チャットのAI</div>
+      <div class="msg me">
+        <p class="pasted">AIに渡す文（ボタンでコピーした物）</p>
+        <p class="memo-l">12/1　ランチの湯気の動画　1日後　〇〇回</p>
+        <p class="memo-l">12/2　新メニューの写真　1日後　〇〇回</p>
+        <p class="memo-l">12/8　湯気の動画　7日後　〇〇回</p>
+      </div>
+      <div class="msg ai">
+        <p class="ai-h">今週の「私の型」</p>
+        <p class="ai-pat">湯気の寄りの動画は、メニューの写真より7日後の再生が大きい</p>
+        <p class="ai-meta"><span class="chip c-hyp">仮説</span>根拠 2本</p>
+        <p class="ai-next">次の投稿を考えるときは、この型を見てから決めましょう。</p>
+      </div>
+      <figcaption>画面のイメージです（数字は入れていません）</figcaption>
+    </figure>
+  </div>
 </header>
 
 <main>
-  <section class="wrap" aria-labelledby="start-h" style="padding-top:40px">
-    <h2 id="start-h">始め方は、3つだけ</h2>
-    <ol class="steps start-steps">
-      <li class="step"><span class="no" aria-hidden="true">1</span><div><h3>手順書をAIエージェントに読ませる</h3><p>手順書は <code>LEDGER.md</code> の1ファイル。ファイルか表を読み書きできるAIエージェントに渡します。</p></div></li>
-      <li class="step"><span class="no" aria-hidden="true">2</span><div><h3>表を1つ作る</h3><p>ひな形つき。スプレッドシートでも Notion でも CSV でもかまいません。</p></div></li>
-      <li class="step"><span class="no" aria-hidden="true">3</span><div><h3>週に1回、数字を見てAIに伝える</h3><p>言う・貼る・画面の写真を渡す、のどれでもかまいません。</p></div></li>
+  <section class="wrap" aria-labelledby="start-h" style="padding-top:56px">
+    <h2 id="start-h">やることは、3つだけ</h2>
+    <ol class="pics">
+      <li class="pic"><span class="pic-i"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="11" y="6" width="26" height="36" rx="4"/><path d="M17 16h14M17 23h14M17 30h9"/></svg></span><span class="pic-n">1</span><h3>メモを1つ作る</h3><p>スマホのメモ帳に「私の台帳」</p></li>
+      <li class="pic"><span class="pic-i"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="14" y="5" width="20" height="38" rx="4"/><path d="M19 30l4-5 3 3 4-7"/><path d="M22 38h4"/></svg></span><span class="pic-n">2</span><h3>1日後と7日後に1行</h3><p>アプリで再生数を見て、書くだけ</p></li>
+      <li class="pic"><span class="pic-i"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 12a5 5 0 0 1 5-5h22a5 5 0 0 1 5 5v14a5 5 0 0 1-5 5H20l-8 7v-7h1a5 5 0 0 1-5-5z"/><path d="M16 17h16M16 23h10"/></svg></span><span class="pic-n">3</span><h3>週1回、チャットに貼る</h3><p>返ってきた型をメモに残す</p></li>
     </ol>
-    <div class="take">
-      <a class="primary" href="https://github.com/akiyoshisan1218/sns-ledger/blob/main/LEDGER.md"><b>手順書（LEDGER.md）</b><span>AIに読ませる</span></a>
-      <a href="https://github.com/akiyoshisan1218/sns-ledger/tree/main/templates"><b>表のひな形（templates/）</b><span>見出しをそのまま使う</span></a>
+    <details class="more"><summary>くわしく</summary>
+      <p><b>1．</b>スマホのメモ帳に、新しいメモを1つ作ります。題はなんでもかまいません。数字は全部このメモに書きます。</p>
+      <p><b>2．</b>投稿の1日後と7日後に、SNSのアプリで再生数を見て1行書きます。<span class="eg">例：12月5日　Instagram　駅前の絵の回　1日後　〇〇回</span>書き方は自由です。並べ直すのはAIがやります。見るのを忘れた日は、空けておけば大丈夫です。</p>
+      <p><b>3．</b>週に1回、下のボタンでコピーした文をチャットに貼り、その下にメモを丸ごと貼って送ります。返ってきた「私の型」は、メモのいちばん下に貼っておきます。次の週も、メモを丸ごと貼れば続きから見てくれます。</p>
+    </details>
+
+    <div class="go">
+      <p class="go-title">ここから始めます（週に1回、この順番で）</p>
+      <ol class="go-list">
+        <li class="st on" id="st1">
+          <p class="st-h"><b>1</b>AIに渡す文をコピーする</p>
+          <button class="go-btn" type="button" id="copy-all">押してコピー</button>
+          <p class="copy-status" id="copy-status" aria-live="polite"></p>
+          <textarea class="fallback" id="fallback" readonly aria-label="AIに渡す文"></textarea>
+          <p id="st1-note">押しても画面は変わりません。見えないところに文が入ります。</p>
+        </li>
+        <li class="st" id="st2">
+          <p class="st-h"><b>2</b>ふだん使っているAIを開く</p>
+          <p>ChatGPT・Gemini など、いつものチャットでかまいません。</p>
+          <p class="apps"><a href="https://chatgpt.com/" target="_blank" rel="noopener">ChatGPT を開く</a><a href="https://gemini.google.com/" target="_blank" rel="noopener">Gemini を開く</a></p>
+        </li>
+        <li class="st" id="st3">
+          <p class="st-h"><b>3</b>貼り付けて、メモも貼って送る</p>
+          <p>入力欄を長押し（パソコンは右クリック）して「貼り付け」。その下に、数字のメモを丸ごと貼って送ります。返ってきた「私の型」はメモのいちばん下に残します。</p>
+        </li>
+      </ol>
+      <details class="more small-more"><summary>コピーされる文の中身</summary>
+        <p>「手順書」（AIに、数字のまとめ方を伝える文章）と、次の「頼む一言」がまとめてコピーされます。</p>
+        <p class="ask" id="ask-text">上の手順書のとおりに「型をまとめる役」をやってください。下に、私のメモ（投稿の数字）と、前の週の「私の型」（あれば）を貼ります。メモは書き方がばらばらなので、まず表の形に並べ直してからまとめてください。新しい「私の型」を、メモに貼って残せる形で返してください。</p>
+        <p><a href="https://github.com/akiyoshisan1218/sns-ledger/blob/main/LEDGER.md">手順書を読む</a></p>
+      </details>
     </div>
-    <p class="files">ひな形の中身：<a href="https://github.com/akiyoshisan1218/sns-ledger/blob/main/templates/post_master.csv">post_master.csv</a><a href="https://github.com/akiyoshisan1218/sns-ledger/blob/main/templates/daily_ledger.csv">daily_ledger.csv</a><a href="https://github.com/akiyoshisan1218/sns-ledger/blob/main/templates/my_patterns.md">my_patterns.md</a></p>
+    <p class="agent-note">スプレッドシートに慣れている方は、メモの代わりに表でもかまいません（列の例は手順書にあります）。ファイルや表を直接読み書きできるAI（AIエージェント）を使っている方は、手順書を読ませるだけで、書き込みもAIがやります。</p>
+  </section>
+
+  <section class="wrap" aria-labelledby="biz-h">
+    <h2 id="biz-h">あなたの業種なら、たとえばこう比べます</h2>
+    <p class="section-lead">AIは、見出しの言葉・尺・曜日や時間帯から投稿を比べて、型にします。下は、業種ごとの比べどころの例です。</p>
+    <ul class="biz">
+      <li class="biz-card"><h3>パン屋・ケーキ屋</h3><p class="biz-l">比べる3つ</p><p class="tags"><span>焼き上がりの動画</span><span>商品の写真</span><span>予約・売り切れのお知らせ</span></p><p class="biz-l">型の書き方の例</p><p class="tpl">「<b class="blank" aria-label="空欄"></b>の投稿は、<b class="blank" aria-label="空欄"></b>より保存が多い」</p></li>
+      <li class="biz-card"><h3>ラーメン・飲食店</h3><p class="biz-l">比べる3つ</p><p class="tags"><span>湯気の寄りの動画</span><span>メニューの写真</span><span>店主の一言</span></p><p class="biz-l">型の書き方の例</p><p class="tpl">「<b class="blank" aria-label="空欄"></b>の投稿は、<b class="blank" aria-label="空欄"></b>曜日に出すと再生が大きい」</p></li>
+      <li class="biz-card"><h3>美容室・ネイル</h3><p class="biz-l">比べる3つ</p><p class="tags"><span>仕上がりの写真</span><span>手元の作業の動画</span><span>スタッフの紹介</span></p><p class="biz-l">型の書き方の例</p><p class="tpl">「<b class="blank" aria-label="空欄"></b>の投稿は、<b class="blank" aria-label="空欄"></b>よりプロフィールを見られる」</p></li>
+      <li class="biz-card"><h3>教室・学習塾</h3><p class="biz-l">比べる3つ</p><p class="tags"><span>授業の様子</span><span>先生の豆知識</span><span>お知らせ・募集</span></p><p class="biz-l">型の書き方の例</p><p class="tpl">「<b class="blank" aria-label="空欄"></b>秒より短い投稿は、<b class="blank" aria-label="空欄"></b>」</p></li>
+      <li class="biz-card"><h3>工務店</h3><p class="biz-l">比べる3つ</p><p class="tags"><span>完成の写真</span><span>工事の途中</span><span>暮らしの豆知識</span></p><p class="biz-l">型の書き方の例</p><p class="tpl">「<b class="blank" aria-label="空欄"></b>の投稿は、<b class="blank" aria-label="空欄"></b>時台に出すと<b class="blank" aria-label="空欄"></b>」</p></li>
+      <li class="biz-card"><h3>花屋・うつわの店</h3><p class="biz-l">比べる3つ</p><p class="tags"><span>新入荷の紹介</span><span>飾り方・使い方</span><span>作り手の話</span></p><p class="biz-l">型の書き方の例</p><p class="tpl">「<b class="blank" aria-label="空欄"></b>の投稿は、<b class="blank" aria-label="空欄"></b>より24時間の再生が大きい」</p></li>
+    </ul>
+    <p class="biz-foot">ここに数字や結果は書いていません。業種ごとの結果は、まだ誰も確かめていないからです。空欄は、あなたの数字で埋まります。</p>
   </section>
 
   <section class="wrap" aria-labelledby="flow-h">
@@ -298,19 +435,6 @@ table.ledger { width: 100%; border-collapse: collapse; font-size: 14px; }
     </div>
   </section>
 
-  <section class="wrap" aria-labelledby="biz-h">
-    <h2 id="biz-h">あなたの業種なら、たとえばこう比べます</h2>
-    <p class="section-lead">AIは、見出しの言葉・尺・曜日や時間帯から投稿を比べて、型にします。下は、業種ごとの比べどころの例です。</p>
-    <ul class="biz">
-      <li class="biz-card"><h3>パン屋・ケーキ屋</h3><p class="biz-l">比べる3つ</p><p class="tags"><span>焼き上がりの動画</span><span>商品の写真</span><span>予約・売り切れのお知らせ</span></p><p class="biz-l">型の書き方の例</p><p class="tpl">「<b class="blank" aria-label="空欄"></b>の投稿は、<b class="blank" aria-label="空欄"></b>より保存が多い」</p></li>
-      <li class="biz-card"><h3>ラーメン・飲食店</h3><p class="biz-l">比べる3つ</p><p class="tags"><span>湯気の寄りの動画</span><span>メニューの写真</span><span>店主の一言</span></p><p class="biz-l">型の書き方の例</p><p class="tpl">「<b class="blank" aria-label="空欄"></b>の投稿は、<b class="blank" aria-label="空欄"></b>曜日に出すと再生が大きい」</p></li>
-      <li class="biz-card"><h3>美容室・ネイル</h3><p class="biz-l">比べる3つ</p><p class="tags"><span>仕上がりの写真</span><span>手元の作業の動画</span><span>スタッフの紹介</span></p><p class="biz-l">型の書き方の例</p><p class="tpl">「<b class="blank" aria-label="空欄"></b>の投稿は、<b class="blank" aria-label="空欄"></b>よりプロフィールを見られる」</p></li>
-      <li class="biz-card"><h3>教室・学習塾</h3><p class="biz-l">比べる3つ</p><p class="tags"><span>授業の様子</span><span>先生の豆知識</span><span>お知らせ・募集</span></p><p class="biz-l">型の書き方の例</p><p class="tpl">「<b class="blank" aria-label="空欄"></b>秒より短い投稿は、<b class="blank" aria-label="空欄"></b>」</p></li>
-      <li class="biz-card"><h3>工務店</h3><p class="biz-l">比べる3つ</p><p class="tags"><span>完成の写真</span><span>工事の途中</span><span>暮らしの豆知識</span></p><p class="biz-l">型の書き方の例</p><p class="tpl">「<b class="blank" aria-label="空欄"></b>の投稿は、<b class="blank" aria-label="空欄"></b>時台に出すと<b class="blank" aria-label="空欄"></b>」</p></li>
-      <li class="biz-card"><h3>花屋・うつわの店</h3><p class="biz-l">比べる3つ</p><p class="tags"><span>新入荷の紹介</span><span>飾り方・使い方</span><span>作り手の話</span></p><p class="biz-l">型の書き方の例</p><p class="tpl">「<b class="blank" aria-label="空欄"></b>の投稿は、<b class="blank" aria-label="空欄"></b>より24時間の再生が大きい」</p></li>
-    </ul>
-    <p class="biz-foot">ここに数字や結果は書いていません。業種ごとの結果は、まだ誰も確かめていないからです。空欄は、あなたの数字で埋まります。</p>
-  </section>
 
   <section class="wrap" aria-labelledby="not-h">
     <div class="panel">
@@ -427,6 +551,244 @@ table.ledger { width: 100%; border-collapse: collapse; font-size: 14px; }
     count.textContent = (label[f] ? label[f] + 'を' : '') + n + '本表示しています';
   }
   for (var k = 0; k < btns.length; k++) btns[k].addEventListener('click', function () { apply(this.dataset.f); });
+})();
+</script>
+<script type="text/plain" id="ledger-src"># 投稿の数字を、次のネタに。AIと育てる「私の型」（手順書）
+
+SNSに出した投稿の数字を毎回同じ形で書き残し、週に1回「どんな投稿がどうなったか」を自分の型として書き足していく手順書。AIエージェントに読ませて使う。人が読んでも分かるように書いてある。
+
+この仕組みが出すのは、自分の投稿の記録と、そこから言える傾向だけ。再生が伸びることは約束しない。型は題材を決める物ではなく、**題材を決める前に見る物**。
+
+## 0. 最小の始め方
+最初はこれだけでよい。
+- AIエージェント1つ（下の3つの役を、1つのエージェントが日によって兼ねてよい）
+- 表1つ（スプレッドシート・Notion・CSV のどれでもよい）。`templates/post_master.csv` の見出しをそのまま使う
+- 週1回、人が数字を見てエージェントに伝える（言う・貼る・画面の写真を渡す）
+
+数字は投稿の24時間後だけでなく、**7日後も必ず入れる**。24時間のあとに大きく伸びる投稿があるので、24時間だけで並べると見誤る。
+
+### 0-1. メモとチャットのAIだけで使うとき（ChatGPT・Gemini など）
+表もアプリも要らない。人はスマホのメモ帳に数字を書き、週1回それをチャットに貼る。チャットのAIは表を直接書き換えられないので、メモは人が持つ。
+- 人が書くのは、メモ1つに1行ずつ。書き方は自由（例：「12月5日　Instagram　駅前の絵の回　1日後　〇〇回」）。画面の写真でもよい
+- AIは、貼られたメモを1行ずつ読み、まず投稿マスタの形（見出し・SNS・投稿日時・再生24h・再生7d・数字の出どころ など）に並べ直す。「1日後」は24h、「7日後」は7d、「3日後」は72h として読む。出どころは `本人入力`
+- 読めない行・日付や投稿の分からない行は、推測で埋めず「足りないデータ」に書く
+- 並べ直した表をもとに、3-2章のとおりに型をまとめる。返すのは、新しい私の型のページ丸ごと（人がメモの下に貼って残せる形）。並べ直した表も、頼まれたら返す
+- 前の週の私の型が一緒に貼られていたら、それを引き継いで更新する（崩れた型は取り消し線）
+- スプレッドシートを使う人は、最初は次の8列だけでよい: 見出し・SNS・投稿日時・尺（秒）・再生24h・再生7d・数字の出どころ・メモ
+
+慣れたら、毎日の台帳（`templates/daily_ledger.csv`）と私の型のページ（`templates/my_patterns.md`）を足して、3つの置き場にする。
+
+## 1. 3つの置き場
+| 置き場 | 1行（1か所）の単位 | 書く役 | 読む役 |
+|---|---|---|---|
+| 毎日の台帳 | 1回の記帳が1行 | 数字を書く役 | 数字を書く役（写すとき） |
+| 投稿マスタ | 1投稿が1行 | 数字を書く役（数字）・作った側（型・0秒目） | 型をまとめる役・企画の前に型を引く役 |
+| 私の型 | 1ページに書き足す | 型をまとめる役 | 企画の前に型を引く役・人 |
+
+### 1-1. 毎日の台帳（`templates/daily_ledger.csv`）
+| 項目 | 書く物 |
+|---|---|
+| 日付 | 記帳した日 |
+| SNS・アカウント | どのSNSのどのアカウントか |
+| 指標種別 | `アカウント`（フォロワーなどアカウント全体の数字）か `投稿`（1投稿の数字） |
+| 投稿URL・見出し | 指標種別が `投稿` のときだけ |
+| 再生・いいね・フォロワー | 画面で見た数字。無い物は空 |
+| 備考 | 数字の出どころ（2章の4択）と、気づいたこと |
+
+- 過去の行は書き換えない。数字が変わったら、新しい日付で行を足す
+- 同じ日に同じ投稿を2回書かない
+
+### 1-2. 投稿マスタ（`templates/post_master.csv`）
+| 項目 | 書く物 |
+|---|---|
+| 見出し・SNS・アカウント・投稿URL | 投稿を見分ける物。投稿URLで同じ投稿かを決める |
+| 投稿日時・曜日・時間帯 | 投稿した日時と、その曜日と時間帯（朝・昼・夕・夜など、自分で決めた区切り）。「曜日・時間帯」は1つの欄に「土・昼」のように書く。時刻が分からなければ曜日だけ |
+| 尺（秒） | 動画の長さ。動画でなければ空 |
+| シリーズ・話数 | 続き物なら書く。無ければ空 |
+| 型 | どんな作りの投稿か（例：〇〇な投稿）。作った側が書く |
+| 0秒目 | 冒頭の画を一言（例：〇〇が映っている）。作った側が書く |
+| 再生24h・72h・7d | 投稿から24時間・72時間・7日の再生 |
+| いいね24h・72h・7d | 同じくいいね |
+| 保存7d・シェア7d・コメント7d・フォロワー増7d | 7日の時点の数字。見られる物だけ |
+| 再生（最新）・取得日 | いちばん新しい再生と、その数字を見た日 |
+| 数字の出どころ | 2章の4択から1つ |
+| メモ | 気づいたこと |
+
+- 24h・72h・7d は、毎日の台帳の中で投稿日時から**一番近い記帳**の値を写す。どの記帳から写したかを分けたいときはメモに書く
+- 「近い」とみなす幅: 24h＝投稿から12〜36時間、72h＝48〜96時間、7d＝5〜9日。先に入れた値があれば、あとから幅の中の数字が来ても上書きしない。幅に入る記帳が無ければ、その欄は空のまま（幅の外の数字は「再生（最新）」へ）
+- 24h・72h・7d に**一度入れた値は上書きしない**。あとで変わった数字は「再生（最新）」に入れる
+- 型と0秒目は、作った側（人か制作のAI）が書けるときだけ書く。**空のままでもよい**（空でも、見出しの言葉・シリーズ・尺・曜日・時間帯から型は出せる）。数字を書く役は推測で埋めない
+
+### 1-3. 私の型（`templates/my_patterns.md`）
+1ページに毎週書き足す。新しいページは作らない。
+- 今週の結果: 7日後の再生の上位3本・下位3本
+- 型の一覧: 「〇〇な投稿は△△になりやすい」を1行ずつ
+- 次の企画への示唆: 3行まで。事実から言えることだけ
+- 足りないデータ: 型や数字が空の行の一覧
+
+## 2. 数字の出どころ（4択）
+| 出どころ | どんなときか |
+|---|---|
+| `インサイト` | 投稿した本人のアカウントの分析画面（公式の統計）で見た数字 |
+| `公開ページ（丸めなし）` | 誰でも見られる公開ページで、桁まで出ている数字 |
+| `ブラウザ表示（丸め）` | 「1.2万」のように丸めて表示された数字 |
+| `本人入力` | 人が言った・貼った・画面の写真で渡した数字 |
+
+- `ブラウザ表示（丸め）` の数字は、比べるときに印を付ける（細かい差は読めない）
+- 最小の始め方では、ほとんどが `本人入力` になる。それでよい
+
+## 3. 3つの役
+
+### 3-1. 数字を書く役（毎日、または週1）
+1. 人から数字を受け取る。言葉・貼った文字・画面の写真のどれでもよい。写真は数字の所を原寸で読み、読めない数字は空にして人に聞く
+2. 毎日の台帳に1行ずつ書く。出どころは `本人入力`（自分で公開ページを見たときなどは、その出どころ）
+3. 投稿マスタに、その投稿の行が無ければ作る（見出し・SNS・アカウント・投稿URL・投稿日時・曜日・時間帯・尺）
+4. 投稿から24時間・72時間・7日が過ぎた投稿は、台帳の一番近い記帳から再生・いいねなどを写す。すでに値がある欄は触らない
+5. 「再生（最新）」と取得日を新しくする
+6. 写せなかった欄（7日の数字が来ていない等）を人に一言伝える
+
+表1つ（投稿マスタだけ）で始めたとき:
+- 2と4は飛ばす。受け取った数字が24h・72h・7dの幅（1-2章）に入るなら、その欄に直接書く。入らなければ「再生（最新）」と取得日だけ新しくする
+- 出どころとメモ（いつ見た数字か）は、投稿マスタの行に書く
+
+足りない物があるとき:
+- 投稿URLが分からない: 行は書き、投稿URLは空にして、人に聞く。URLが入るまでは「SNS・アカウント・投稿日・見出し」で同じ投稿かを見る
+- 見出しが分からない: 人が言った呼び名をそのまま見出しに書き、メモに「仮の見出し」と書く
+- 「13.9万」のように丸めた数字で受け取った: 数字に直して書き（139000）、備考に「丸めた数字」と書く
+- 24時間・72時間・7日の幅のどれにも入らない時点の数字（3か月後など）: 24h・72h・7d の欄には入れない。台帳に1行書き、投稿マスタは「再生（最新）」と取得日だけ新しくする
+- 始める前に出した古い投稿: 24h・72h・7d は空のままでよい。「再生（最新）」だけ入れる。型をまとめるときは、7日後の数字がある投稿と混ぜずに分けて書く
+- 年が言われていない日付: 今日に一番近い過去の年にして、メモに書く
+
+決まり:
+- **SNSごとに書く役は1つだけ**にする。同じSNSを2つの役（2つのエージェント）に任せると、表が2つでき、行が二重になる
+- 同じ日に同じ投稿を2回書かない。書く前に、同じ日付・同じ投稿URLの行が無いかを見る
+- 型・0秒目の欄は書かない（作った側の欄）
+
+### 3-2. 型をまとめる役（週1）
+台帳と投稿マスタは**読むだけ**。書くのは私の型のページだけ。
+1. 投稿マスタから直近8週の投稿を取り、7日後の再生で並べる。7日後が無い投稿は72時間、それも無ければ24時間で並べ、どれで並べたかを書く
+2. 次の切り口ごとに、本数と再生の中央値を出す
+   - シリーズ別
+   - 型別
+   - 尺の帯（〜60秒／60〜90秒／90秒〜）
+   - 曜日と時間帯別
+3. 今週の結果を書く。7日後の再生の上位3本・下位3本（見出し・シリーズ・型・尺・投稿日時・再生）
+4. 型の一覧を更新する。1行に1つ「〇〇な投稿は△△になりやすい」と書き、各行に次の3つを付ける
+   - 根拠の本数
+   - 状態（下の表）
+   - 根拠の投稿名（見出し）
+5. 新しい週の結果で、行を足す・状態を上げる。崩れた型は**消さずに取り消し線**を引き、いつ・何で崩れたか（どの投稿の数字で）を書き添える
+6. 次の企画への示唆を3行までで書く。2で出した数字から言えることだけ
+7. 足りないデータを書く（型・0秒目が空の行、7日後の数字が無い行など）
+8. 人に、今週変わった型と足りないデータを5行以内で伝える
+
+| 状態 | 決め方 |
+|---|---|
+| 仮説 | 根拠が3本未満 |
+| 確度中 | 根拠が3〜5本。または6本以上でも当てはまらない投稿（例外）がある |
+| 確定 | 根拠が6本以上で、例外が無い |
+
+迷いやすい所:
+- 中央値はSNSごとに分けて出す。SNSをまたいで混ぜない
+- 上位3本・下位3本は、7日後の再生がある投稿だけで選ぶ。72時間や24時間しか無い投稿は、別の段に分けて書く
+- 尺の帯の境目: 60秒ちょうどは「〜60秒」、90秒ちょうどは「60〜90秒」に入れる
+- 時間帯の区切りは最初に1回決めて、私の型のページの頭に書く。あとで変えない。時刻は使う人の国の時刻にそろえる
+- 「例外」は、その型に当てはまる条件の投稿なのに、逆の結果になった投稿のこと。例外の投稿名と数字を行に書く
+- 投稿マスタの型の欄が空のときは、型別の集計は「できない」と書く。型の一覧は、表にある欄（SNS・シリーズ・尺・曜日・時間帯）と見出しの言葉から言えることだけで書き、足りないデータに「型が空」と書く
+- 見出しの言葉で、集計を見たあとに区切った型（例：「〇〇という言葉が入る投稿」）は、書いた週は「確度中」までにする。「確定」に上げるのは、次の週以降の新しい投稿でも外れなかったときだけ
+- 「例外」の線は、その切り口の外の投稿の中央値にする（例：「60秒未満は低い」なら、60秒以上の中央値を超えた60秒未満の投稿が例外）。線を変えたときは、その型の行に書く
+- 投稿日時がUTCなど別の時刻で入っている表は、使う人の国の時刻に直してから、直近8週・曜日・時間帯を決める
+- 毎日の台帳が無い（投稿マスタだけで始めた）ときは、6章の点検は投稿マスタの分だけでよい
+- 列の名前がひな形と少し違う表でも、意味が同じ列として読む。違いは人に伝える
+
+決まり:
+- 私の型のページは1つ。毎週同じページを更新し、新しいページを作らない
+- 本数が少ない傾向は「仮説」と書き、断定しない
+- 原因を分けられないとき（例：同じ題材をいつも同じ時間帯に出していて、題材の差か時間帯の差か分からない）は、そう書く。どちらかに決めない
+
+### 3-3. 企画の前に型を引く役
+次の投稿の題材を決める**前に**読む。
+1. 投稿マスタと、私の型のページの「型の一覧」「足りないデータ」を読む
+2. 案を出す。案には、どの型（行）・どの数字を見たかを添える（例：「〇〇な投稿は△△になりやすい（確度中・4本）」を見た）
+3. 状態が仮説の型は、仮説だと分かるように添える
+
+決まり:
+- 型は題材を決める物ではない。題材は人が決める。型は決める前に見る物
+- 「最近伸びたから」だけを理由に題材を推さない
+- 案は方向の違う物を複数出す。1つの型に全部を寄せない
+
+## 4. 外の数字の取り方（できる人だけの追加）
+既定は「人が数字を見て伝える → 数字を書く役が `本人入力` として書く」。次は、できる人だけが足せばよい。
+- 公開ページで誰でも見られる数字を見て書く（出どころは `公開ページ（丸めなし）` か `ブラウザ表示（丸め）`）
+- SNSが用意している公式の連携（公式の分析の書き出しなど）を使う（出どころは `インサイト`）
+
+どちらも、そのSNSの規約で許されている範囲で使う。ログインした画面から数字を自動で取り続けることは、この手順書の既定にしない。
+
+## 5. 週の流れの例
+| いつ | 誰が | 何を |
+|---|---|---|
+| 投稿のあと | 作った側 | 投稿マスタの型・0秒目を書く |
+| 毎日か週1 | 人 → 数字を書く役 | 人が数字を伝え、数字を書く役が台帳と投稿マスタに書く |
+| 週1 | 型をまとめる役 | 私の型のページを更新し、変わった点を伝える |
+| 企画のとき | 企画の前に型を引く役 | 型と数字を見てから案を出す |
+
+## 6. 点検
+週に1回、型をまとめる役が書く前に見る。
+- 同じ日付・同じ投稿URLの行が2つ無いか（あれば人に伝える。役が勝手に消さない）
+- 投稿マスタに同じ投稿URLの行が2つ無いか
+- 24h・72h・7d の値が、前の週から変わっていないか（変わっていたら上書きが起きている）
+- 数字の出どころが空の行が無いか
+
+## やらないこと
+- 数字を推測で埋めない。数字は台帳と画面の値だけ。無い数字は「足りないデータ」に書く
+- 型・0秒目を、数字を書く役や型をまとめる役が想像で書かない
+- 台帳と投稿マスタの過去の値を、型をまとめる役が書き換えない
+- 本数が少ない傾向を断定しない。原因を分けられない差を、片方のせいにしない
+- 「再生が伸びる」と約束する書き方をしない
+- 投稿・いいね・フォロー・コメント・送信など、外に出る操作をしない
+- SNSの規約に反する取り方をしない。ログインした画面からの自動取得を既定にしない
+- 私の型のページを週ごとに新しく作らない
+
+## 動かすのに要る物
+- AIエージェント1つ（ファイルか表を読み書きできる物）
+- 表の置き場1つ（スプレッドシート・Notion・CSV のどれか）。ひな形は `templates/` にある。CSV は見出し行だけで、データ行は無い
+- 週1回、数字を見て伝える人
+</script>
+<script>
+(function () {
+  var status = document.getElementById('copy-status');
+  var btn = document.getElementById('copy-all');
+  var fb = document.getElementById('fallback');
+  var note = document.getElementById('st1-note');
+  var ask = document.getElementById('ask-text').textContent;
+  var text = document.getElementById('ledger-src').textContent.replace(/^\s+/, '') + '\n\n---\n\n' + ask + '\n\n（この下にメモを貼る）\n';
+  function done() {
+    btn.textContent = '✓ コピーできました';
+    btn.classList.add('ok');
+    status.className = 'copy-status';
+    status.textContent = '次は 2 へ。AIのチャットに貼り付けるだけです。';
+    note.textContent = 'もう一度押しても大丈夫です。';
+    document.getElementById('st1').className = 'st done';
+    document.getElementById('st2').className = 'st on';
+    document.getElementById('st3').className = 'st on';
+  }
+  function oldWay() {
+    var t = document.createElement('textarea');
+    t.value = text; t.setAttribute('readonly', ''); t.style.position = 'fixed'; t.style.top = '-1000px';
+    document.body.appendChild(t); t.select(); t.setSelectionRange(0, text.length);
+    var ok = false; try { ok = document.execCommand('copy'); } catch (e) {}
+    document.body.removeChild(t); return ok;
+  }
+  function manual() {
+    fb.value = text; fb.classList.add('show'); fb.focus(); fb.select();
+    status.className = 'copy-status ng';
+    status.textContent = '自動でコピーできませんでした。下の枠を長押し →「すべて選択」→「コピー」してください。';
+  }
+  btn.addEventListener('click', function () {
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(text).then(done, function () { oldWay() ? done() : manual(); });
+    } else { oldWay() ? done() : manual(); }
+  });
 })();
 </script>
 </body>

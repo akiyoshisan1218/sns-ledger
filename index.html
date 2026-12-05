@@ -295,21 +295,21 @@ table.ledger { width: 100%; border-collapse: collapse; font-size: 14px; }
 .more p { margin-top: 8px; color: var(--sub); line-height: 1.8; }
 .go { margin-top: 24px; background: var(--paper); border: 2px solid var(--key); border-radius: 22px; padding: 22px 18px; }
 .go-title { font: 700 20px/1.4 var(--head); margin: 0 0 14px; }
-.go-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
-.st { border: 2px solid var(--line, #ddd); border-radius: 16px; padding: 14px; display: grid; gap: 10px; transition: border-color .2s, background .2s; }
-.st.on { border-color: var(--key); }
-.st.done { border-color: var(--fix); }
-.st-h { display: flex; align-items: center; gap: 10px; font: 700 18px/1.4 var(--head); margin: 0; }
-.st-h b { flex: none; width: 32px; height: 32px; border-radius: 50%; background: var(--key); color: var(--on-key); display: grid; place-items: center; font-size: 15px; }
-.st.done .st-h b { background: var(--fix); }
 .st p { margin: 0; font-size: 15px; color: var(--sub); line-height: 1.7; }
+.go-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+.st { border: 2px solid var(--line, #ddd); border-radius: 16px; padding: 14px; display: grid; gap: 10px; align-content: start; transition: border-color .2s, box-shadow .2s; }
+.st.on { border-color: var(--key); box-shadow: 0 0 0 4px var(--key-soft); }
+.st.done { border-color: var(--fix); }
+.st .st-h { display: flex; align-items: center; gap: 10px; font: 700 18px/1.4 var(--head); margin: 0; color: var(--ink); }
+.st .st-h b { flex: none; width: 32px; height: 32px; border-radius: 50%; background: var(--key); color: var(--on-key); display: grid; place-items: center; font-size: 15px; }
+.st.done .st-h b { background: var(--fix); }
 .go-btn { width: 100%; min-height: 60px; border: 0; border-radius: 14px; background: var(--key); color: var(--on-key); font: 700 19px/1.2 var(--head); cursor: pointer; padding: 12px 20px; }
 .go-btn:hover { opacity: .92; }
 .go-btn.ok { background: var(--fix); }
-.copy-status { font-size: 16px; color: var(--fix); font-weight: 700; margin: 0; }
-.copy-status:empty { display: none; }
-.copy-status.ng { color: var(--ink); }
-.fallback { display: none; width: 100%; height: 140px; font-size: 13px; border: 2px solid var(--key); border-radius: 10px; padding: 8px; }
+.st .copy-status { font-size: 16px; color: var(--fix); font-weight: 700; margin: 0; min-height: 0; }
+.st .copy-status:empty { display: none; }
+.st .copy-status.ng { color: var(--ink); }
+.fallback { display: none; width: 100%; height: 140px; font-size: 13px; color: var(--ink); background: var(--paper); border: 2px solid var(--key); border-radius: 10px; padding: 8px; }
 .fallback.show { display: block; }
 .apps { display: flex; flex-wrap: wrap; gap: 8px; }
 .apps a { min-height: 44px; display: inline-flex; align-items: center; padding: 0 16px; border-radius: 999px; border: 2px solid var(--key); color: var(--key); font-weight: 700; text-decoration: none; }
@@ -380,7 +380,7 @@ table.ledger { width: 100%; border-collapse: collapse; font-size: 14px; }
           <button class="go-btn" type="button" id="copy-all">押してコピー</button>
           <p class="copy-status" id="copy-status" aria-live="polite"></p>
           <textarea class="fallback" id="fallback" readonly aria-label="AIに渡す文"></textarea>
-          <p id="st1-note">押しても画面は変わりません。見えないところに文が入ります。</p>
+          <p id="st1-note">押すとボタンが緑に変わります。文は画面に出ませんが、ちゃんと入っています。</p>
         </li>
         <li class="st" id="st2">
           <p class="st-h"><b>2</b>ふだん使っているAIを開く</p>
@@ -761,7 +761,7 @@ SNSに出した投稿の数字を毎回同じ形で書き残し、週に1回「�
   var fb = document.getElementById('fallback');
   var note = document.getElementById('st1-note');
   var ask = document.getElementById('ask-text').textContent;
-  var text = document.getElementById('ledger-src').textContent.replace(/^\s+/, '') + '\n\n---\n\n' + ask + '\n\n（この下にメモを貼る）\n';
+  var text = document.getElementById('ledger-src').textContent.replace(/^\s+|\s+$/g, '') + '\n\n---\n\n' + ask + '\n\n（この下にメモを貼る）\n';
   function done() {
     btn.textContent = '✓ コピーできました';
     btn.classList.add('ok');
@@ -780,7 +780,8 @@ SNSに出した投稿の数字を毎回同じ形で書き残し、週に1回「�
     document.body.removeChild(t); return ok;
   }
   function manual() {
-    fb.value = text; fb.classList.add('show'); fb.focus(); fb.select();
+    fb.value = text; fb.classList.add('show'); fb.focus(); fb.select(); fb.scrollTop = 0;
+    note.textContent = 'コピーできたら、2 へ進みます。';
     status.className = 'copy-status ng';
     status.textContent = '自動でコピーできませんでした。下の枠を長押し →「すべて選択」→「コピー」してください。';
   }
